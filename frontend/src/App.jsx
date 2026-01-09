@@ -1,35 +1,60 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useState } from "react";
+import VoiceInput from "./components/VoiceInput";
+import AdPreview from "./components/AdPreview";
+import { mockGenerateAd } from "./mockApi";
 
-function App() {
-  const [count, setCount] = useState(0)
+export default function App() {
+  const [transcript, setTranscript] = useState("");
+  const [ad, setAd] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [language, setLanguage] = useState("hi-IN");
+
+  const handleGenerate = async () => {
+    if (!transcript) {
+      alert("Please speak something first");
+      return;
+    }
+
+    setLoading(true);
+    const result = await mockGenerateAd(transcript);
+    setAd(result);
+    setLoading(false);
+  };
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
-}
+    <div className="container">
+      <h1>EasyADS</h1>
+      <p>🎤 Speak → 🤖 AI → 📢 Ready Ad</p>
 
-export default App
+      {/* Language Selector */}
+      <div className="card">
+        <label><strong>Select Language</strong></label>
+        <select
+          value={language}
+          onChange={(e) => setLanguage(e.target.value)}
+        >
+          <option value="hi-IN">Hindi</option>
+          <option value="mr-IN">Marathi</option>
+        </select>
+      </div>
+
+      <VoiceInput
+        onTranscript={setTranscript}
+        language={language}
+      />
+
+      {transcript && (
+        <div className="card">
+          <strong>You said:</strong>
+          <p>{transcript}</p>
+        </div>
+      )}
+
+      <button onClick={handleGenerate} disabled={loading}>
+        {loading ? "Generating..." : "Generate Ad"}
+      </button>
+
+      {ad && <AdPreview ad={ad} />}
+    </div>
+  );
+}
